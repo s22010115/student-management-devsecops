@@ -1,5 +1,7 @@
+
 package com.example.studentmanagement.controller;
 
+import com.example.studentmanagement.dto.StudentDTO;
 import com.example.studentmanagement.entity.Student;
 import com.example.studentmanagement.repository.StudentRepository;
 import org.springframework.http.ResponseEntity;
@@ -30,19 +32,24 @@ public class StudentController {
     }
 
     @PostMapping
-    public Student createStudent(@RequestBody Student student) {
+    public Student createStudent(@RequestBody StudentDTO studentDTO) {
+        Student student = new Student();
+        student.setName(studentDTO.name());
+        student.setEmail(studentDTO.email());
+        student.setCourse(studentDTO.course());
+
         return studentRepository.save(student);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Student> updateStudent(
             @PathVariable Long id,
-            @RequestBody Student updatedStudent) {
+            @RequestBody StudentDTO updatedStudentDTO) {
 
         return studentRepository.findById(id).map(student -> {
-            student.setName(updatedStudent.getName());
-            student.setEmail(updatedStudent.getEmail());
-            student.setCourse(updatedStudent.getCourse());
+            student.setName(updatedStudentDTO.name());
+            student.setEmail(updatedStudentDTO.email());
+            student.setCourse(updatedStudentDTO.course());
             return ResponseEntity.ok(studentRepository.save(student));
         }).orElse(ResponseEntity.notFound().build());
     }
@@ -57,3 +64,4 @@ public class StudentController {
         return ResponseEntity.noContent().build();
     }
 }
+
